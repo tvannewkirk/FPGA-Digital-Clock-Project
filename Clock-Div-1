@@ -1,0 +1,49 @@
+# Seconds Clock Divider VHDL Code
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.all;
+use IEEE.STD_LOGIC_unsigned.all;
+
+-- 1 Hz clock
+entity clock_divide is
+	 port(
+		 set : in STD_LOGIC; -- port used for set button
+		 clk : in STD_LOGIC;
+		 clk_low : out STD_LOGIC
+	     );
+end clock_divide;
+
+architecture clock_divide of clock_divide is
+signal count: STD_LOGIC_VECTOR(27 downto 0);
+signal temp: std_logic;
+begin
+	process(clk)
+	begin
+		  if(rising_edge(clk)) then -- tracks rising edge
+			if count = x"2FAF080" then   -- If count reaches 50 million then reset counter
+				count <= x"0000000";
+   			      if temp = '0' then   -- toggle output 
+			               temp <= '1';	
+			       else
+			                temp <= '0';
+			       end if;  
+			else
+				count <= count + 1;
+			end if;
+			if (set = '1') then
+			    if count = x"00186A0" then --If count reaches 100000 then reset counter
+			       count <= x"0000000";
+			         if temp = '0' then
+			               temp <= '1';
+			         else
+			               temp <= '0';
+			         end if;
+			   else 
+			       count <= count + 1;
+			   end if;
+			end if;
+		end if;							 
+	end process;
+	
+	clk_low <= temp; 		
+end clock_divide;

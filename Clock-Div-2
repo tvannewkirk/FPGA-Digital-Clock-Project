@@ -1,0 +1,35 @@
+--This is the clock divider for the 120 hz signal used to turn on each seven segment display
+library IEEE;
+use IEEE.STD_LOGIC_1164.all;
+use IEEE.STD_LOGIC_unsigned.all;
+
+-- 120 Hz clock
+entity clock_divide2 is
+	 port(
+		 clk : in STD_LOGIC; -- two ports for 120 Hz clock divider
+		 clk_low : out STD_LOGIC
+	     );
+end clock_divide2;
+
+architecture clock_divide2 of clock_divide2 is
+signal count: STD_LOGIC_VECTOR(27 downto 0);
+signal temp: std_logic;
+begin
+	process(clk)
+	begin
+		  if(rising_edge(clk)) then
+			if count = x"0065B9B" then   -- If count reaches 416667 then reset counter
+				count <= x"0000000";
+   			      if temp = '0' then   -- toggle output 
+			               temp <= '1';	
+			       else
+			                temp <= '0';
+			       end if;  
+			else
+				count <= count + 1;
+			end if;
+		end if;							 
+	end process;
+	
+	clk_low <= temp; 			
+end clock_divide2; 

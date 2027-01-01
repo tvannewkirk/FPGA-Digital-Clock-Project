@@ -1,0 +1,71 @@
+--This file is the VHDL code to instantiate each component in the clock system
+library IEEE;
+use IEEE.STD_LOGIC_1164.all;
+use IEEE.STD_LOGIC_unsigned.all;
+
+entity digital_clock_top is
+    port(
+        clk_board : in STD_LOGIC;
+        set : in STD_LOGIC;
+        reset : in STD_LOGIC;
+        anode_select : out STD_LOGIC_VECTOR (3 downto 0);
+        display_led : out STD_LOGIC_VECTOR (6 downto 0);
+        clk_pulse : out STD_LOGIC; --Pulse that lights led0
+        clk_pulse_2 : out STD_LOGIC --Pulse that outputs to the scope
+        );
+end digital_clock_top;
+
+architecture behavioral of digital_clock_top is
+
+component clock_divide is
+    port(
+         set : in STD_LOGIC;
+         clk : in STD_LOGIC;
+         clk_low : out STD_LOGIC
+         );
+end component;
+
+component clock_divide2 is
+     port(
+         clk : in STD_LOGIC;
+         clk_low : out STD_LOGIC
+          );
+end component;
+
+
+
+component digital_clock is
+    port(
+        clk : in STD_LOGIC;
+        clk_2 : in STD_LOGIC;
+        reset : in STD_LOGIC;
+        anode_select : out STD_LOGIC_VECTOR (3 downto 0);
+        display_led : out STD_LOGIC_VECTOR (6 downto 0)
+        );
+end component;
+
+signal clock : std_logic; --Signals used to connect the clock dividers to the digital_clock component.
+signal clock_1 : std_logic;
+
+begin
+
+U1: clock_divide
+    port map(
+        set => set,
+        clk => clk_board,
+        clk_low => clock);
+U2: clock_divide2
+    port map(
+        clk => clk_board,
+        clk_low => clock_1);
+U3: digital_clock
+    port map(
+        clk => clock,
+        clk_2 => clock_1,
+        reset => reset,
+        anode_select => anode_select,
+        display_led => display_led
+        );
+
+clk_pulse <= clock;
+clk_pulse_2 <= clock;

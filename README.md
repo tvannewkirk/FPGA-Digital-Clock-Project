@@ -15,7 +15,9 @@ In this project, I designed a 12 hour digital clock using a Digilent Basys board
 <p>
   <img width="383" height="510" alt="Screenshot 2026-12-31 203259" src="https://github.com/user-attachments/assets/b6448da8-b9d6-428f-b5d4-88cd4a7926c4" />
 </p>
-
+<br>
+This photo demonstrates that the clock was able to function as intended on the Basys3 board.
+</br>
 <p>
   <img width="326" height="276" alt="Screenshot 2026-12-31 203435" src="https://github.com/user-attachments/assets/9cc0d0f2-609d-4a7d-a367-8c6eb12dbbe4" />
 </p>

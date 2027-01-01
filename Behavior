@@ -1,0 +1,180 @@
+--This is the VHDL code for the clock behavior
+library IEEE;
+use IEEE.STD_LOGIC_1164.all;
+use IEEE.STD_LOGIC_unsigned.all;
+use IEEE.STD_LOGIC_arith.all;
+
+entity digital_clock is
+    port(
+         clk : in STD_LOGIC; --Clock that increments the seconds signal.
+         clk_2 : in STD_LOGIC; --Clock that turns on different anodes.
+         reset : in STD_LOGIC; --Button used to reset the clock.
+         anode_select : out STD_LOGIC_VECTOR (3 downto 0); --Signal that turns on the seven segment display
+         display_led : out STD_LOGIC_VECTOR (6 downto 0) --Signal that lights up numbers.
+         );
+end digital_clock;
+
+
+architecture behavioral of digital_clock is 
+
+signal seconds : integer:=0; --Signals used to increment the seconds, minutes and hours.
+signal min_low : integer:=0;
+signal min_high : integer:=0;
+signal hour_low : integer:=2;
+signal hour_high : integer:=1;
+
+signal min_0 : STD_LOGIC_VECTOR (6 downto 0); --Ones minute signal
+signal min_1 : STD_LOGIC_VECTOR (6 downto 0); --Tens minute signal
+signal hour_0 : STD_LOGIC_VECTOR (6 downto 0); --Ones hour signal
+signal hour_1 : STD_LOGIC_VECTOR (6 downto 0); --Tens hour signal
+
+
+type state_type is (s0, s1, s2, s3);
+signal present_state, next_state: state_type;
+begin
+    process(clk, reset, min_low, min_high, hour_low, hour_high)
+    begin
+        if (rising_edge(clk)) then
+          if (reset = '1') then --Reset to 12:00 when reset is pushed.
+             seconds <= 0;
+             min_low <= 0;
+             min_high <= 0;
+             hour_low <= 2;
+             hour_high <= 1;
+          end if;
+
+          if (seconds < 59) then
+             seconds <= seconds + 1; --Increment the seconds every second.
+          else
+             seconds <= 0; --reset seconds to 0
+             if (min_low < 9) then
+                 min_low <= min_low + 1; --Increment the minutes every 60 seconds.
+             else
+                 min_low <= 0;
+                 if (min_high < 5) then
+                    min_high <= min_high + 1; --Increments the tens minutes after 10 minutes.
+                 else
+                    min_high <= 0; --resets the ten minutes
+                    if (hour_low = 2 and hour_high = 1) then
+                       hour_low <= 1; --Condition for 12:00 to 1:00.
+                       hour_high <= 0;
+                    elsif (hour_low < 9) then
+                       hour_low <= hour_low + 1; --Increments the ten hour
+                    else 
+                       hour_low <= 0;
+                       hour_high <= 1;
+                    end if;
+                 end if;
+               end if;
+            end if;
+         end if;
+    case min_low is
+    when 0 => min_0 <= "1000000"; -- designates which segments are on for number display
+    when 1 => min_0 <= "1111001"; 
+    when 2 => min_0 <= "0100100";
+    when 3 => min_0 <= "0110000";
+    when 4 => min_0 <= "0011001";
+    when 5 => min_0 <= "0010010";
+    when 6 => min_0 <= "0000010";
+    when 7 => min_0 <= "1111000";
+    when 8 => min_0 <= "0000000";
+    when 9 => min_0 <= "0010000";
+    when others => min_0 <= "1111111";
+    end case;
+
+    case min_high is
+    when 0 => min_1 <= "1000000"; -- numbers for display
+    when 1 => min_1 <= "1111001"; 
+    when 2 => min_1 <= "0100100";
+    when 3 => min_1 <= "0110000";
+    when 4 => min_1 <= "0011001";
+    when 5 => min_1 <= "0010010";
+    --when 6 => min_1 <= "0000010";
+    --when 7 => min_1 <= "1111000";
+    --when 8 => min_1 <= "0000000";
+    --when 9 => min_1 <= "0010000";
+    when others => min_1 <= "1111111";
+    end case;
+
+    case hour_low is
+    when 0 => hour_0 <= "1000000"; -- numbers for display
+    when 1 => hour_0 <= "1111001"; 
+    when 2 => hour_0 <= "0100100";
+    when 3 => hour_0 <= "0110000";
+    when 4 => hour_0 <= "0011001";
+    when 5 => hour_0 <= "0010010";
+    when 6 => hour_0 <= "0000010";
+    when 7 => hour_0 <= "1111000";
+    when 8 => hour_0 <= "0000000";
+    when 9 => hour_0 <= "0010000";
+    when others => hour_0 <= "1111111";
+    end case;
+
+    case hour_high is
+    when 0 => hour_1 <= "1000000";
+    when 1 => hour_1 <= "1111001"; 
+    
+    when others => hour_1 <= "1111111";
+    end case;
+
+end process;
+
+
+
+process(clk_2)
+begin
+    if(rising_edge(clk_2)) then
+        present_state <= next_state; --Present state becomes next state on every rising edge.
+    end if;
+end process;
+
+process(clk_2, present_state)
+begin
+    case present_state is
+        when s0 =>
+            
+                next_state <= s1;
+            
+        when s1 =>
+            
+                next_state <= s2;
+            
+        when s2 =>
+            
+                next_state <= s3;
+            
+        when s3 =>
+            
+                next_state <= s0;
+            
+        when others => null;
+    end case;
+end process;
+
+process(present_state, min_0, min_1, hour_0, hour_1)
+begin
+    if present_state = s0 then
+        anode_select <= "0111"; --Tens hour signal is displayed
+        display_led <= hour_1;
+    
+    elsif present_state = s1 then
+        anode_select <= "1011"; --Ones hour signal is displayed.
+        display_led <= hour_0;
+    
+    elsif present_state = s2 then
+        anode_select <= "1101"; --Tens minute signal is displayed.
+        display_led <= min_1;
+    
+    elsif present_state = s3 then
+        anode_select <= "1110"; --Ones minute signal is displayed.
+        display_led <= min_0;
+    else
+        anode_select <= "1111";
+        display_led <= "1111111";
+    end if;
+    
+     
+      
+end process;
+
+end behavioral;

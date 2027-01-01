@@ -1,4 +1,4 @@
-# Seconds Clock Divider VHDL Code
+--Seconds Clock Divider VHDL Code
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.all;

@@ -20,3 +20,5 @@ This photo demonstrates that the clock was able to function as intended on the B
 <p>
   <img width="326" height="276" alt="Screenshot 2026-12-31 203435" src="https://github.com/user-attachments/assets/9cc0d0f2-609d-4a7d-a367-8c6eb12dbbe4" />
 </p>
+This photo shows the waveform for the 1 hz clock signal that was used to increment the seconds counter.
+</br></br>

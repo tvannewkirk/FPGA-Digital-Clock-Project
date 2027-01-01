@@ -10,5 +10,12 @@ In this project, I designed a 12 hour digital clock using a Digilent Basys board
 - <b>Xilinx Vivavdo</b>
 - <b>Oscilloscope</b>
 
-<h2>Digital Clock Photos</h2>
+<h2>Digital Clock Project Photos</h2>
 
+<p>
+  <img width="383" height="510" alt="Screenshot 2026-12-31 203259" src="https://github.com/user-attachments/assets/b6448da8-b9d6-428f-b5d4-88cd4a7926c4" />
+</p>
+
+<p>
+  <img width="326" height="276" alt="Screenshot 2026-12-31 203435" src="https://github.com/user-attachments/assets/9cc0d0f2-609d-4a7d-a367-8c6eb12dbbe4" />
+</p>

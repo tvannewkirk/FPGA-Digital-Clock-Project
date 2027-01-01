@@ -1,1 +1,1 @@
-# FPGA-Digital-Clock-Project
+# FPGA Digital Clock Project

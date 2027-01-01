@@ -9,3 +9,6 @@ In this project, I designed a 12 hour digital clock using a Digilent Basys board
 - <b>four 7 segment displays</b>
 - <b>Xilinx Vivavdo</b>
 - <b>Oscilloscope</b>
+
+<h2>Digital Clock Photos</h2>
+
